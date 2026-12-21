@@ -32,7 +32,7 @@ were written on 2026-11-07 as the obvious options and why the chosen one fits;
   the queries, so the strata are still a post-hoc lens (README, Limitations).
 - **Evidence.** 57530c9; `test_query_kind`.
 
-## 3. recall@k is capped at min(k, |relevant|)
+## 3. recall@k is capped at min(k, |relevant|), and named "capped recall"
 
 - **Context.** Relevant sets range from 3 to 91 rows. Plain recall@5 on a
   91-row label can never exceed 5/91.
@@ -41,7 +41,10 @@ were written on 2026-11-07 as the obvious options and why the chosen one fits;
 - **Alternatives.** Uncapped recall (fails for the reason above); precision@k
   or nDCG: not recorded.
 - **Consequences.** Scores are comparable across label sizes, but they are not
-  the textbook recall, so they are not comparable with numbers elsewhere.
+  the textbook recall, so they are not comparable with numbers elsewhere. For a
+  label with at least k rows the value is precision@k (51 of 55 queries at
+  k=5), so the columns are labelled "capped recall@k" and defined under the
+  table.
 - **Evidence.** 57530c9; `test_recall_is_capped_by_relevant_set_size`.
 
 ## 4. Compare retrievers with paired bootstrap differences
@@ -54,7 +57,9 @@ were written on 2026-11-07 as the obvious options and why the chosen one fits;
   a paired t-test or Wilcoxon: not recorded.
 - **Consequences.** Tighter, honest intervals for the comparison that matters.
   Queries that reuse a label set are not independent, so the intervals are
-  somewhat too narrow; no multiple-comparison correction is applied.
+  somewhat too narrow. The intervals are unadjusted; the 18 comparisons with
+  BM25 are additionally tested with a sign-flip test and Holm-adjusted in
+  `results.md`.
 - **Evidence.** 57530c9; `main()` in `wineeval.py`.
 
 ## 5. Pin the deterministic part of the published results in a test
@@ -68,7 +73,11 @@ were written on 2026-11-07 as the obvious options and why the chosen one fits;
 - **Alternatives.** Pin every row (flaky across machines); pin nothing (README
   could drift silently).
 - **Consequences.** A BM25 or label change that moves the headline fails CI.
-  Dense numbers are not checked by CI. To check them, run `python wineeval.py`
-  and then `git diff --exit-code results.md`; a clean exit means the published
-  tables reproduce on that machine.
+  Since then `scores.json` holds the per-query scores of all three retrievers
+  and a test rebuilds `results.md` from it, so every published mean and
+  interval is checked against committed scores, and the BM25 scores are
+  recomputed. CI still does not run the dense model: whether `scores.json`
+  itself reproduces is checked by running
+  `uv sync --extra dense && uv run python wineeval.py` and then
+  `git diff --exit-code results.md scores.json`.
 - **Evidence.** e9c971c (PR #5).
