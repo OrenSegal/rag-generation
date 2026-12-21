@@ -1,3 +1,7 @@
+Scope: this licence covers everything in this repository except
+top_rated_wines.csv, lab.md and examples/. Those come from a course template
+that carries no licence. See "Data and provenance" in README.md.
+
 MIT License
 
 Copyright (c) 2026 Oren Segal
